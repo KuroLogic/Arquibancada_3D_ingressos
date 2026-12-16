@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1497e1">
+  <meta name="description" content="Explore a Curuzu em 3D, veja o campo a partir dos setores e simule a compra de ingressos.">
+  <title>Curuzu 360 — Na casa do Papão</title>
+  <link rel="stylesheet" href="./styles-revisao-2026.css">
+  <link rel="icon" type="image/png" href="./assets/escudo-paysandu.png?v=oficial">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="./app-revisao-2026.js"></script>
+</head>
+<body>
+  <a class="skip" href="#partida">Ir para a partida</a>
+  <header class="top">
+    <div class="top-inner shell">
+      <a class="brand" href="#partida" aria-label="Curuzu 360 — início">
+        <img class="brand-crest" src="./assets/escudo-paysandu.png?v=oficial" alt="" width="65" height="68">
+        <span class="brand-wordmark">CURUZU <strong>360</strong><small>PAYSANDU SPORT CLUB</small></span>
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#partida">Partida</a>
+        <a href="#ajuda">Como funciona</a>
+      </nav>
+      <button class="outline my-tickets" type="button" data-open-tickets><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6V7Zm12 1v2m0 4v2"/></svg> Meus ingressos</button>
+    </div>
+  </header>
+  <main id="partida" class="shell">
+    <section class="intro" aria-labelledby="match-title">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> ESTÁDIO BANPARÁ CURUZU</p>
+        <h1 id="match-title">Na casa do <em>Papão.</em></h1>
+        <p class="lead">Explore o estádio em 3D e veja o campo antes de escolher seu ingresso.</p>
+      </div>
+      <article class="match" aria-label="Partida de demonstração">
+        <div class="match-kicker"><span>PARTIDA DEMONSTRATIVA</span><span>24 JAN · 16H</span></div>
+        <div class="teams">
+          <img class="match-crest" src="./assets/escudo-paysandu.png?v=oficial" alt="" width="34" height="42">
+          <div><strong>Paysandu</strong><span class="versus"> × </span><strong>Seleção Paraense</strong></div>
+          <span class="crest crest-away" aria-hidden="true">PA</span>
+        </div>
+        <div class="match-location"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Belém, Pará</div>
+      </article>
+    </section>
+
+    <div class="booking">
+      <section class="viewer" aria-label="Estádio interativo">
+        <div class="stage" id="stage" aria-busy="true">
+          <canvas id="stadium" tabindex="0" aria-label="Modelo tridimensional da Curuzu. Use as setas para girar e mais ou menos para aproximar."></canvas>
+          <div class="fallback" id="fallback" hidden><img src="./assets/curuzu-revisao-2026-aerea.jpg" alt="Vista aérea renderizada da Curuzu"><p>Vista aérea. Selecione um setor na lista de ingressos.</p></div>
+          <p id="model-status" class="model-status" role="status">Carregando a Curuzu em 3D…</p>
+          <div class="map-fade" aria-hidden="true"></div>
+          <div class="map-top">
+            <div class="switch" role="group" aria-label="Vista do estádio">
+              <button type="button" id="overview" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9v9m9-13-9 4-9-4"/></svg> Estádio 3D</button>
+              <button type="button" id="seat-view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg> Vista do setor</button>
+              <button type="button" id="facade-view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M6 20V8l6-4 6 4v12M9 20v-6h6v6M9 10h6"/></svg> Fachada</button>
+            </div>
+            <span class="map-badge">CURUZU · BELÉM/PA</span>
+          </div>
+          <div id="markers" class="markers" aria-label="Setores no estádio"></div>
+          <span id="view-label" class="view-label" hidden></span>
+          <div class="camera" role="group" aria-label="Controles da câmera">
+            <button type="button" id="zoom-in" title="Aproximar" aria-label="Aproximar">+</button>
+            <button type="button" id="zoom-out" title="Afastar" aria-label="Afastar">−</button>
+            <button type="button" id="reset-camera" title="Redefinir câmera" aria-label="Redefinir câmera"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6v5h5M4.7 10a7.5 7.5 0 1 1 .8 7"/></svg></button>
+          </div>
+          <div class="stage-caption"><span></span> <span id="stage-instruction">Carregando o modelo</span></div>
+        </div>
+        <div class="viewer-detail">
+          <p class="model-note">Modelo ilustrativo da Curuzu. A vista pode variar conforme o assento.</p>
+          <div class="detail-views" role="group" aria-label="Detalhes da Curuzu">
+            <button id="walkway-view" type="button" aria-pressed="false">Passeio</button>
+            <button id="monument-view" type="button" aria-pressed="false">Quarentinha</button>
+            <button id="p12-view" type="button" aria-pressed="false">Portão P12</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="selection" aria-labelledby="selection-title">
+        <header class="selection-head">
+          <h2 id="selection-title">Escolha seu setor</h2>
+          <p>Veja as opções para esta partida.</p>
+        </header>
+        <div class="sector-list" id="sectors" role="group" aria-label="Setores demonstrativos"></div>
+        <div class="order">
+          <div class="quantity-row">
+            <label id="quantity-label">Quantidade</label>
+            <div class="stepper" role="group" aria-labelledby="quantity-label">
+              <button type="button" id="minus" aria-label="Remover um ingresso">−</button>
+              <output id="quantity" aria-live="polite">1</output>
+              <button type="button" id="plus" aria-label="Adicionar um ingresso">+</button>
+            </div>
+          </div>
+          <div class="total"><span>Total</span><strong id="total-price" aria-live="polite"></strong></div>
+          <button type="button" class="primary" id="checkout">Continuar para o ingresso</button>
+          <p class="demo-note">Modo demonstração · Sem cobrança</p>
+        </div>
+      </section>
+    </div>
+
+    <section id="ajuda" class="help" aria-labelledby="help-title">
+      <h2 id="help-title">Como funciona</h2>
+      <div class="faqs">
+        <details><summary>Como vejo o campo do meu setor?</summary><p>Escolha um setor no mapa ou na lista e toque em “Vista do setor”. Você pode arrastar a cena para olhar ao redor.</p></details>
+        <details><summary>O ingresso de teste vale para entrar na Curuzu?</summary><p>O ingresso de teste só funciona nesta demonstração. Para uma partida real, consulte a bilheteria oficial do Paysandu.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/escudo-paysandu.png?v=oficial" alt="" width="43" height="45" loading="lazy">
+        <div><span class="footer-mark">CURUZU <strong>360</strong></span><p>Projeto demonstrativo independente · Belém, PA</p></div>
+      </div>
+      <a href="https://paysandu.com.br/home">Site oficial do Paysandu</a>
+    </div>
+  </footer>
+
+  <dialog id="flow" aria-labelledby="flow-title">
+    <div class="dialog-inner">
+      <button class="close" type="button" id="close-flow" aria-label="Fechar janela">×</button>
+      <p class="eyebrow dialog-kicker">CURUZU 360</p>
+      <h2 id="flow-title"></h2>
+      <div id="flow-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>
