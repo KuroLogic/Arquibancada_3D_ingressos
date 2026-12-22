@@ -338,3 +338,6 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
 }
 .detail-views button:hover:enabled { background: #e8f5fc; }
 .detail-views button[aria-pressed="true"] { color: #fff; background: var(--club-blue); border-color: var(--club-blue); }
+
+/* No modo de imagem, os controles 3D estão desativados. */
+.stage.is-fallback .camera,.stage.is-fallback .switch{display:none}
