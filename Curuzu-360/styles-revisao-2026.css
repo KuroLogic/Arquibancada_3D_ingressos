@@ -204,7 +204,7 @@ h1 { font-size: clamp(2.35rem, 5.8vw, 4.45rem); font-weight: 900; letter-spacing
 .stage {
   height: 515px;
   border-color: #a9c9dc;
-  background: #284374 url("./assets/curuzu-detalhada-aerea.jpg") center / cover no-repeat;
+  background: #284374 url("./assets/curuzu-revisao-2026-aerea.jpg") center / cover no-repeat;
   box-shadow: 0 5px 19px #153e5620;
 }
 .stage.is-fallback { background: linear-gradient(135deg, #315e81, #193851); }
