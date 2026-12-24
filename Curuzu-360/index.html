@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#1497e1">
   <meta name="description" content="Explore a Curuzu em 3D, veja o campo a partir dos setores e simule a compra de ingressos.">
   <title>Curuzu 360 — Na casa do Papão</title>
-  <link rel="stylesheet" href="./styles-revisao-2026.css">
+  <link rel="stylesheet" href="./styles-revisao-2026.css?v=patio-chaco">
   <link rel="icon" type="image/png" href="./assets/escudo-paysandu.png?v=oficial">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script type="module" src="./app-revisao-2026.js"></script>
+  <script type="module" src="./app-revisao-2026.js?v=patio-chaco"></script>
 </head>
 <body>
   <a class="skip" href="#partida">Ir para a partida</a>
@@ -48,7 +48,7 @@
       <section class="viewer" aria-label="Estádio interativo">
         <div class="stage" id="stage" aria-busy="true">
           <canvas id="stadium" tabindex="0" aria-label="Modelo tridimensional da Curuzu. Use as setas para girar e mais ou menos para aproximar."></canvas>
-          <div class="fallback" id="fallback" hidden><img src="./assets/curuzu-revisao-2026-aerea.jpg" alt="Vista aérea renderizada da Curuzu"><p>Vista aérea. Selecione um setor na lista de ingressos.</p></div>
+          <div class="fallback" id="fallback" hidden><img src="./assets/curuzu-patio-chaco-aerea.jpg" alt="Vista aérea renderizada da Curuzu"><p>Vista aérea. Selecione um setor na lista de ingressos.</p></div>
           <p id="model-status" class="model-status" role="status">Carregando a Curuzu em 3D…</p>
           <div class="map-fade" aria-hidden="true"></div>
           <div class="map-top">

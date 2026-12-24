@@ -6,7 +6,7 @@ Demonstração independente de bilheteria da Curuzu. Explore o estádio em 3D na
 
 O site usa HTML, CSS e JavaScript. O modelo, a fonte e as bibliotecas estão incluídos. Basta servir os arquivos por HTTP com Python 3.
 
-1. Extraia o ZIP e abra o terminal na pasta `Curuzu-360`.
+1. Abra o terminal na pasta `Curuzu-360`.
 2. No macOS ou Linux, execute:
 
    ```bash
@@ -39,13 +39,24 @@ No Mac, use `Cmd+Shift+.` no Finder para exibir `.nojekyll` ao fazer o envio man
 | `index.html` e `styles-revisao-2026.css` | Página e identidade visual |
 | `app-revisao-2026.js` | Seleção de setores e bilheteria demonstrativa |
 | `stadium-revisao-2026.js` | Carregamento do modelo e controle de câmera |
-| `assets/curuzu-revisao-2026.glb` | Modelo 3D para o navegador |
+| `assets/curuzu-patio-chaco.glb` | Modelo 3D otimizado para o navegador |
+| `modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend` | Cena editável do Blender |
 | `assets/Roboto-OFL.txt` | Licença da fonte Roboto incluída |
 | `vendor/` | Three.js e decodificador Draco, com licenças |
-| `scripts/exportar-curuzu.py` | Exportador opcional para quem já tem o arquivo mestre do Blender |
+| `scripts/exportar-curuzu.py` | Exportador da cena editável para GLB |
+
+Para reexportar o GLB, execute na pasta `Curuzu-360` com o Blender 5.3.1:
+
+```sh
+blender -b modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend \
+  --python-exit-code 1 --python scripts/exportar-curuzu.py \
+  -- assets/curuzu-patio-chaco.glb
+```
 
 ## Referência do estádio
 
 O modelo reúne o passeio perimetral, a mureta azul com painéis de vidro, as pinturas da fachada e a estátua do Quarentinha. As pinturas e a escultura são reconstituições visuais baseadas nas fotografias disponíveis. A posição exata do pedestal e algumas dimensões foram estimadas. Consulte o [panorama aéreo 360° da Curuzu](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-1.4440771,-48.462883) e o [site do Paysandu](https://paysandu.com.br/home).
 
 A revisão de 2026 traz o Portão P12 no encontro da avenida com o Chaco, as coberturas ajustadas, o passeio por setor e os painéis históricos de 1965 e 1972. Dimensões do passeio e posição do pedestal foram estimadas a partir das imagens disponíveis.
+
+A versão do pátio do Chaco abre a frente para o gramado, mantém a mureta de vidro e leva o Quarentinha para junto da Central, à frente da cobertura recuada.

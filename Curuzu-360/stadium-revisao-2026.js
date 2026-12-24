@@ -3,16 +3,16 @@ import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 
 const sectors = {
-  curuzu: { marker: [-64, 14, 7], eye: [-65, 4.62, -9], target: [0, .8, 0] },
-  chaco: { marker: [65, 14, -5], eye: [65, 4.62, 9], target: [0, .8, 0] },
+  curuzu: { marker: [64, 14, 7], eye: [65, 4.62, -9], target: [0, .8, 0] },
+  chaco: { marker: [-65, 14, -5], eye: [-65, 4.62, 9], target: [0, .8, 0] },
   central: { marker: [2, 20, -49], eye: [7, 7.52, -50], target: [0, .8, 0] },
   cativas: { marker: [5, 22, 49], eye: [-7, 7.69, 49.6], target: [0, .8, 0] }
 };
 const places = {
   facade: { eye: [-1.4, 2.95, 68.25], target: [1, 5.35, 55.7], focal: .82 },
   walkway: { eye: [-30, 1.69, 39.36], target: [32, 1.78, 39.6], focal: 1.32 },
-  monument: { eye: [60.4, 1.64, -44.55], target: [64.3, 1.25, -46.65], focal: 2.46 },
-  p12: { eye: [76.0, 2.1, 66.8], target: [67.4, 2.05, 53.8], focal: 1.31 }
+  monument: { eye: [-44.1, 1.84, -40.1], target: [-39.73, 1.36, -42.06], focal: 1.77 },
+  p12: { eye: [-76.0, 2.1, 66.8], target: [-67.4, 2.05, 53.8], focal: 1.31 }
 };
 const initialOrbit = { yaw: -.69, pitch: .69, distance: 187 };
 const aim = new THREE.Vector3(0, 2.5, 0);
@@ -60,10 +60,6 @@ export async function mount(canvas, positionMarkers) {
   sun.shadow.bias = -.00046;
   sun.shadow.radius = 2;
   scene.add(sun);
-  const courtyardBounce = new THREE.PointLight(0xffefd9, 18, 9, 2);
-  courtyardBounce.position.set(61.8, 3.2, -45.2);
-  scene.add(courtyardBounce);
-
   // Capture a small outdoor reflection map with a cool sky and warm ground.
   const ambient = new THREE.Scene();
   const domeGeometry = new THREE.SphereGeometry(7, 24, 14);
@@ -104,7 +100,7 @@ export async function mount(canvas, positionMarkers) {
   decoder.setWorkerLimit(2);
   const loader = new GLTFLoader().setDRACOLoader(decoder);
   try {
-    const model = await loader.loadAsync(new URL("./assets/curuzu-revisao-2026.glb", import.meta.url).href);
+    const model = await loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb", import.meta.url).href);
     model.scene.traverse(object => {
       if (!object.isMesh) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];

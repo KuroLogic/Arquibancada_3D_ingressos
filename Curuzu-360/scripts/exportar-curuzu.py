@@ -1,6 +1,6 @@
-"""Exportar o GLB a partir do modelo polido no Blender.
+"""Exportar a cena da Curuzu para o visualizador web.
 
-Uso: blender -b Estadio_Curuzu_Atualizado_2026.blend --python scripts/exportar-curuzu.py -- assets/curuzu-revisao-2026.glb
+Uso: blender -b modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend --python scripts/exportar-curuzu.py -- assets/curuzu-patio-chaco.glb
 """
 import sys
 from pathlib import Path
@@ -125,10 +125,49 @@ for name, value in colors.items():
     overrides[name] = material(name.removeprefix('MAT_')+' | web', color(value),
                                roughness=.36 if 'Vidro' in name else .72)
 
-# Keep the geometry of the polished model. Dense procedural grass is represented by a texture.
+glass = material('Perímetro | vidro para o navegador', color('C5E1EA'), roughness=.24)
+glass.surface_render_method = 'BLENDED'
+glass_shader = next(node for node in glass.node_tree.nodes if node.type == 'BSDF_PRINCIPLED')
+glass_shader.inputs['Alpha'].default_value = .24
+overrides['Perímetro | vidro transparente'] = glass
+
+
+def render_objects(collection):
+    if collection.hide_render:
+        return
+    yield from collection.objects
+    for child in collection.children:
+        yield from render_objects(child)
+
+
+def preserve_lettering(obj):
+    name = obj.name
+    world_matrix = obj.matrix_world.copy()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
+    lettering = objects.new(name, mesh)
+    for collection in obj.users_collection:
+        collection.objects.link(lettering)
+    lettering.parent = obj.parent
+    lettering.matrix_world = world_matrix
+    objects.remove(obj, do_unlink=True)
+    lettering.name = name
+
+
+# Exclude archived revisions, including former walls and the shed enclosure.
+renderable = set(render_objects(scene.collection))
 for obj in list(scene.objects):
-    if obj.hide_render or obj.type not in {'MESH', 'CURVE'} or obj.name == 'CAM_Proto_Tufo_Grama_3D':
+    if (obj not in renderable or obj.hide_render or obj.type not in {'MESH', 'CURVE', 'FONT', 'EMPTY'}
+            or obj.name == 'CAM_Proto_Tufo_Grama_3D'):
         objects.remove(obj, do_unlink=True)
+
+for obj in list(scene.objects):
+    if obj.type == 'FONT':
+        preserve_lettering(obj)
+
+# Dense procedural grass is represented by a texture.
+for obj in scene.objects:
+    if obj.type == 'EMPTY':
         continue
     for modifier in list(obj.modifiers):
         obj.modifiers.remove(modifier)
@@ -139,6 +178,8 @@ for obj in list(scene.objects):
             detail = .19
         elif obj.name == 'Arborização | copas de mangueiras':
             detail = .42
+        elif obj.name == 'Quarentinha | escultura reconstruída':
+            detail = .55
         if detail:
             simplification = obj.modifiers.new('Otimização da malha para o navegador', 'DECIMATE')
             simplification.ratio = detail
@@ -186,6 +227,7 @@ bpy.ops.export_scene.gltf(
     export_cameras=False, export_lights=False, export_extras=False,
     export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=5,
     export_draco_position_quantization=14, export_draco_normal_quantization=9,
-    export_draco_texcoord_quantization=13, export_image_format='AUTO',
+    export_draco_texcoord_quantization=13,
+    export_image_format='JPEG', export_image_quality=92,
 )
 print('ARQUIVO',output.stat().st_size,flush=True)

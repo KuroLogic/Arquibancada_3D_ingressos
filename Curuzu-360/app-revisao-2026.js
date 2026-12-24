@@ -154,7 +154,7 @@
   async function loadVenue() {
     setCameraControlsEnabled(false);
     try {
-      const { mount } = await import("./stadium-revisao-2026.js");
+      const { mount } = await import("./stadium-revisao-2026.js?v=patio-chaco");
       venue = await mount(canvas, positionMarkers);
       canvas.addEventListener("webglcontextlost", showFallback, { once: true });
       stage.classList.add("is-ready");
