@@ -4,7 +4,7 @@ Protótipo de visualização 3D da Curuzu e de escolha de setores para uma parti
 
 ![Vista ilustrativa da Curuzu](Curuzu-360/assets/curuzu-patio-chaco-aerea.jpg)
 
-Esta versão inclui o pátio aberto do Chaco, a cobertura recuada e a estátua do Quarentinha junto à arquibancada Central. A [cena editável do Blender](Curuzu-360/modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend) e o [GLB usado pelo site](Curuzu-360/assets/curuzu-patio-chaco.glb) ficam na pasta `Curuzu-360/`.
+O site usa o [GLB fornecido](Curuzu-360/assets/curuzu-patio-chaco.glb). A [cópia editável](Curuzu-360/modelos/Curuzu_Importado_2026.blend) foi criada no Blender 5.3.1 por importação desse GLB. A [cena anterior](Curuzu-360/modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend) continua disponível.
 
 ## Experimentar localmente
 

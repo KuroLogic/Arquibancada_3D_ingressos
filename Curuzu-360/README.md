@@ -40,23 +40,18 @@ No Mac, use `Cmd+Shift+.` no Finder para exibir `.nojekyll` ao fazer o envio man
 | `app-revisao-2026.js` | Seleção de setores e bilheteria demonstrativa |
 | `stadium-revisao-2026.js` | Carregamento do modelo e controle de câmera |
 | `assets/curuzu-patio-chaco.glb` | Modelo 3D otimizado para o navegador |
-| `modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend` | Cena editável do Blender |
+| `modelos/Curuzu_Importado_2026.blend` | Cópia editável importada do GLB, com texturas incorporadas |
+| `modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend` | Cena da versão anterior |
 | `assets/Roboto-OFL.txt` | Licença da fonte Roboto incluída |
 | `vendor/` | Three.js e decodificador Draco, com licenças |
-| `scripts/exportar-curuzu.py` | Exportador da cena editável para GLB |
+| `scripts/exportar-curuzu.py` | Exportador exclusivo da versão anterior |
 
-Para reexportar o GLB, execute na pasta `Curuzu-360` com o Blender 5.3.1:
+## Modelo atual
 
-```sh
-blender -b modelos/Estadio_Curuzu_Patio_Chaco_Aberto.blend \
-  --python-exit-code 1 --python scripts/exportar-curuzu.py \
-  -- assets/curuzu-patio-chaco.glb
-```
+O site carrega diretamente o GLB de `Curuzu_para_o_site.zip`, com compressão Draco, texturas WebP e instâncias. A vista aérea e as posições das câmeras acompanham esse modelo. A cópia do Blender 5.3.1 foi gerada por importação do GLB e contém apenas os dados disponíveis nele. O pacote não incluiu o arquivo de autoria. O exportador antigo é incompatível com esta cena.
 
-## Referência do estádio
+## Créditos e uso
 
-O modelo reúne o passeio perimetral, a mureta azul com painéis de vidro, as pinturas da fachada e a estátua do Quarentinha. As pinturas e a escultura são reconstituições visuais baseadas nas fotografias disponíveis. A posição exata do pedestal e algumas dimensões foram estimadas. Consulte o [panorama aéreo 360° da Curuzu](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-1.4440771,-48.462883) e o [site do Paysandu](https://paysandu.com.br/home).
+Segundo o arquivo LEIA-ME do pacote, o estádio, o ônibus, a estátua e as árvores vêm do GOGOS2 Patch para PES 2021. Os murais usam recortes do Google Street View. Os quarteirões usam dados de [© contribuidores do OpenStreetMap](https://www.openstreetmap.org/copyright).
 
-A revisão de 2026 traz o Portão P12 no encontro da avenida com o Chaco, as coberturas ajustadas, o passeio por setor e os painéis históricos de 1965 e 1972. Dimensões do passeio e posição do pedestal foram estimadas a partir das imagens disponíveis.
-
-A versão do pátio do Chaco abre a frente para o gramado, mantém a mureta de vidro e leva o Quarentinha para junto da Central, à frente da cobertura recuada.
+O pacote recomenda substituir os recortes por fotos próprias e confirmar as autorizações dos autores, do clube e dos artistas para uso dos modelos, das marcas e dos murais.
