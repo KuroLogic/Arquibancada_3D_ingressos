@@ -541,15 +541,54 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
   font-weight: 700;
   letter-spacing: .015em;
 }
-.pfc-header nav.pfc-nav a {
-  padding: 4px 0;
+.pfc-header nav.pfc-nav > a,
+.pfc-header nav.pfc-nav .pfc-dropdown > a {
+  padding: 6px 0;
   color: #fff;
   white-space: nowrap;
   text-decoration: none;
 }
-.pfc-header nav.pfc-nav a:hover {
+.pfc-header nav.pfc-nav > a:hover,
+.pfc-header nav.pfc-nav .pfc-dropdown > a:hover {
   opacity: .8;
   text-decoration: none;
+}
+.pfc-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.pfc-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: -10px;
+  min-width: 215px;
+  padding: 8px 0;
+  border-top: 3px solid #fda84d;
+  border-radius: 0 0 8px 8px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(8, 35, 56, .22);
+  display: none;
+  flex-direction: column;
+  z-index: 40;
+}
+.pfc-dropdown:hover .pfc-dropdown-menu,
+.pfc-dropdown:focus-within .pfc-dropdown-menu {
+  display: flex;
+}
+.pfc-header nav.pfc-nav .pfc-dropdown-menu a {
+  padding: 7px 15px;
+  color: #1f2d38;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pfc-header nav.pfc-nav .pfc-dropdown-menu a:hover {
+  background: #eef7fd;
+  color: #1597e2;
+  opacity: 1;
 }
 .pfc-store-pill {
   display: inline-flex;
@@ -651,6 +690,7 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
 .pfc-footer-direct h3 + h3 {
   margin-top: 14px;
 }
+.pfc-footer-col h3 a,
 .pfc-footer-direct h3 a {
   color: #fff;
   font-size: 14px;
@@ -673,6 +713,7 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
   text-decoration: none;
 }
 .pfc-lined-list a:hover,
+.pfc-footer-col h3 a:hover,
 .pfc-footer-direct h3 a:hover {
   color: #1597e2;
   text-decoration: none;
