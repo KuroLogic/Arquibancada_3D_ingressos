@@ -341,3 +341,526 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
 
 /* No modo de imagem, os controles 3D estão desativados. */
 .stage.is-fallback .camera,.stage.is-fallback .switch{display:none}
+
+/* Cabeçalho e rodapé fiéis ao portal oficial do Paysandu Sport Club. */
+:root {
+  --club-sky: #1597e2;
+  --club-orange: #fda84d;
+}
+.pfc-shell {
+  width: min(1240px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.pfc-header svg, .pfc-footer svg {
+  stroke: none;
+  stroke-width: 0;
+}
+.pfc-header .pfc-ticket-svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.top.pfc-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #1597e2;
+  border-bottom: 4px solid #fda84d;
+  box-shadow: 0 2px 10px rgba(8, 35, 56, .14);
+}
+.pfc-header-inner {
+  min-height: 118px;
+  padding-block: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  transition: min-height .18s ease, padding .18s ease;
+}
+.pfc-header-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-shrink: 0;
+}
+.pfc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #fff;
+  text-decoration: none;
+}
+.pfc-crest {
+  width: 74px;
+  height: 78px;
+  object-fit: contain;
+  flex: none;
+  transition: width .18s ease, height .18s ease, transform .18s ease;
+}
+.pfc-brand-copy {
+  display: flex;
+  flex-direction: column;
+  text-transform: uppercase;
+}
+.pfc-brand-copy strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.05;
+  color: #fff;
+}
+.pfc-brand-copy span {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 300;
+  letter-spacing: .025em;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, .94);
+}
+.pfc-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  color: #fff;
+}
+.pfc-socials a {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  opacity: .96;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.pfc-socials a:hover {
+  opacity: .76;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.pfc-socials svg {
+  width: 17px;
+  height: 17px;
+}
+.pfc-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  max-width: 735px;
+}
+.pfc-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, .28);
+}
+.pfc-help-link {
+  color: rgba(255, 255, 255, .92);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.pfc-help-link:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.pfc-tickets-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, .84);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pfc-tickets-pill:hover {
+  background: rgba(255, 255, 255, .2);
+}
+.pfc-socio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  height: 30px;
+  padding: 0 0 0 14px;
+  border: 1px solid rgba(255, 255, 255, .88);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pfc-socio-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin: -1px -1px -1px 0;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1597e2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.pfc-socio-pill:hover {
+  text-decoration: none;
+}
+.pfc-socio-pill:hover .pfc-socio-badge {
+  background: #eff9ff;
+}
+.pfc-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+}
+.pfc-header nav.pfc-nav {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .015em;
+}
+.pfc-header nav.pfc-nav a {
+  padding: 4px 0;
+  color: #fff;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pfc-header nav.pfc-nav a:hover {
+  opacity: .8;
+  text-decoration: none;
+}
+.pfc-store-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 37px;
+  padding: 0 17px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.pfc-store-pill:hover {
+  background: rgba(255, 255, 255, .15);
+  text-decoration: none;
+}
+.pfc-wolf-icon {
+  width: 19px;
+  height: 21px;
+  object-fit: contain;
+  flex: none;
+}
+
+.pfc-header.is-compact .pfc-header-inner {
+  min-height: 68px;
+  padding-block: 6px;
+}
+.pfc-header.is-compact .pfc-brand-copy,
+.pfc-header.is-compact .pfc-top-bar {
+  display: none;
+}
+.pfc-header.is-compact .pfc-nav-row {
+  padding-top: 0;
+  justify-content: flex-end;
+  gap: 20px;
+}
+.pfc-header.is-compact .pfc-crest {
+  width: 64px;
+  height: 68px;
+  transform: translateY(10px);
+  margin-block: -8px;
+}
+
+.footer.pfc-footer {
+  padding: 0;
+  border-top: 0;
+  background: #1b2326;
+  color: #e2e8ec;
+  font-size: 13px;
+}
+.pfc-footer-upper {
+  background: #2c353c;
+  padding: 44px 0 40px;
+}
+.pfc-footer-grid {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 316px;
+  gap: 28px;
+  align-items: stretch;
+}
+.pfc-footer-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pfc-footer-emblem img {
+  width: 112px;
+  height: 117px;
+  object-fit: contain;
+}
+.pfc-footer-sitemap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.pfc-footer-col {
+  text-align: right;
+}
+.pfc-footer-col.pfc-footer-direct {
+  text-align: left;
+  padding-left: 8px;
+}
+.pfc-footer-col h3 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.pfc-footer-direct h3 + h3 {
+  margin-top: 14px;
+}
+.pfc-footer-direct h3 a {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pfc-lined-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 11px 0 0;
+  border-right: 2px solid #1597e2;
+  display: grid;
+  gap: 5px;
+}
+.pfc-lined-list a {
+  color: #dbe3e8;
+  font-size: 12.8px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.pfc-lined-list a:hover,
+.pfc-footer-direct h3 a:hover {
+  color: #1597e2;
+  text-decoration: none;
+}
+.pfc-footer-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+}
+.pfc-app-promo {
+  display: flex;
+  align-items: flex-end;
+  gap: 11px;
+}
+.pfc-app-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.pfc-app-title {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.pfc-store-badges {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pfc-store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid #596268;
+  background: #050708;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pfc-store-badge:hover {
+  border-color: #9fb2bf;
+  text-decoration: none;
+}
+.pfc-store-badge svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.pfc-store-badge span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  text-align: left;
+}
+.pfc-store-badge small {
+  font-size: 7.5px;
+  font-weight: 400;
+  color: #d5dde2;
+}
+.pfc-store-badge strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.pfc-phone-mockup {
+  width: 48px;
+  height: 82px;
+  padding: 6px 3px 4px;
+  border-radius: 8px;
+  border: 1.5px solid #5d676e;
+  background: #121619;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+  flex: none;
+  margin-bottom: -10px;
+}
+.pfc-phone-speaker {
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #3b4348;
+}
+.pfc-phone-screen {
+  flex: 1;
+  width: 100%;
+  border-radius: 4px;
+  background: radial-gradient(circle at 30% 25%, #9bd8fa 0%, #68bce9 55%, #48a2d8 100%);
+  display: grid;
+  place-items: center;
+}
+.pfc-phone-screen img {
+  width: 27px;
+  height: 29px;
+  object-fit: contain;
+}
+.pfc-footer-lower {
+  background: #1b2326;
+  padding: 30px 0 22px;
+}
+.pfc-addresses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  text-align: center;
+}
+.pfc-address h4 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.pfc-address p {
+  margin: 2px 0 0;
+  color: #d5dfe4;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.pfc-address .pfc-address-phone {
+  margin-top: 5px;
+  font-size: 16px;
+  color: #eef5f8;
+}
+.pfc-kurologic-bar {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #96a5ae;
+}
+.pfc-kurologic-bar a {
+  color: #cbe7f8;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pfc-kurologic-bar a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 1150px) {
+  .pfc-header-left .pfc-socials,
+  .pfc-socio-lead { display: none; }
+  .pfc-socio-pill { padding-left: 0; border: 0; }
+  .pfc-socio-badge { margin: 0; }
+  .pfc-footer-grid { grid-template-columns: 120px minmax(0, 1fr); }
+  .pfc-footer-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .08); }
+  .pfc-phone-mockup { margin-bottom: 0; }
+}
+@media (max-width: 860px) {
+  .pfc-shell { width: calc(100% - 28px); }
+  .pfc-header-inner { min-height: 76px; padding-block: 10px; gap: 12px; }
+  .pfc-crest { width: 52px; height: 55px; }
+  .pfc-brand-copy strong { font-size: 17px; }
+  .pfc-brand-copy span { font-size: 11.5px; }
+  .pfc-nav-row { display: none; }
+  .pfc-top-bar { padding-bottom: 0; border-bottom: 0; gap: 8px; }
+  .pfc-help-link, .pfc-socio-pill { display: none; }
+  .pfc-header.is-compact .pfc-top-bar { display: flex; }
+  .pfc-header.is-compact .pfc-crest { width: 48px; height: 51px; transform: none; margin-block: 0; }
+  .pfc-footer-grid { grid-template-columns: 1fr; gap: 26px; }
+  .pfc-footer-sitemap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pfc-footer-col, .pfc-footer-col.pfc-footer-direct { text-align: left; padding-left: 0; }
+  .pfc-lined-list { padding: 0 0 0 11px; border-right: 0; border-left: 2px solid #1597e2; }
+  .pfc-footer-side { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .pfc-app-copy { align-items: flex-start; }
+  .pfc-addresses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .pfc-addresses { grid-template-columns: 1fr; gap: 18px; }
+  .pfc-store-badges { flex-wrap: wrap; }
+}

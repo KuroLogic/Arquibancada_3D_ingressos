@@ -266,5 +266,21 @@
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
+  const siteHeader = byId("site-header");
+  if (siteHeader) {
+    let compact = false;
+    const syncHeader = () => {
+      const y = window.scrollY;
+      if (!compact && y > 84) {
+        compact = true;
+        siteHeader.classList.add("is-compact");
+      } else if (compact && y < 16) {
+        compact = false;
+        siteHeader.classList.remove("is-compact");
+      }
+    };
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
+  }
   render();
 })();
