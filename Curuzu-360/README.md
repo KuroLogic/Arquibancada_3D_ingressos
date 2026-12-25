@@ -1,6 +1,6 @@
 # Curuzu 360
 
-Demonstração independente de bilheteria da Curuzu. Explore o estádio em 3D na vista aérea, a partir de quatro setores pela fachada da Av. Almirante Barroso, a partir do passeio junto ao gramado ou diante do monumento do Quarentinha. A bilheteria é simulada, sem cobrança. A interface usa o escudo, as cores e a tipografia do [portal do Paysandu](https://paysandu.com.br/home) como referência.
+Demonstração independente de bilheteria da Curuzu. Explore o estádio em 3D na vista aérea, a partir de quatro setores, pela fachada da Av. Almirante Barroso ou diante do monumento do Quarentinha. A bilheteria é simulada, sem cobrança. A interface usa o escudo, as cores e a tipografia do [portal do Paysandu](https://paysandu.com.br/home) como referência.
 
 ## Rodar no computador
 

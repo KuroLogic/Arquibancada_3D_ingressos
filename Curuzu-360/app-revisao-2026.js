@@ -30,15 +30,11 @@
     overview: byId("overview"),
     seat: byId("seat-view"),
     facade: byId("facade-view"),
-    walkway: byId("walkway-view"),
-    monument: byId("monument-view"),
-    p12: byId("p12-view")
+    monument: byId("monument-view")
   };
   const viewNames = {
     facade: "Av. Almirante Barroso",
-    walkway: "Passeio do estádio",
-    monument: "Estátua do Quarentinha",
-    p12: "Almirante Barroso com a Travessa do Chaco"
+    monument: "Estátua do Quarentinha"
   };
   const cameraControls = ["zoom-in", "zoom-out", "reset-camera"].map(byId);
   const sectorButtons = new Map();
@@ -68,7 +64,15 @@
   function choose(sector) {
     selection = sector;
     render();
-    if (view === "seat") setView("seat");
+    if (!venue) {
+      view = "seat";
+      return;
+    }
+    setView("seat");
+    const rect = stage.getBoundingClientRect();
+    if (rect.bottom < Math.min(rect.height, innerHeight) * .7 || rect.top > innerHeight * .5) {
+      stage.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
   }
 
   for (const sector of sectors) {
@@ -88,7 +92,10 @@
     marker.setAttribute("aria-label", sector.name);
     marker.style.setProperty("--sector-color", sector.color);
     marker.append(make("span"), document.createTextNode(sector.short));
-    marker.addEventListener("click", () => choose(sector));
+    marker.addEventListener("click", () => {
+      choose(sector);
+      canvas.focus({ preventScroll: true });
+    });
     markers.append(marker);
     markerButtons.set(sector.id, marker);
   }
@@ -114,14 +121,17 @@
     viewLabel.hidden = value === "overview";
     viewLabel.textContent = viewNames[value] ?? selection.name;
     byId("stage-instruction").textContent = value === "overview"
-      ? "Arraste para girar · Toque nos setores" : "Arraste para olhar ao redor";
+      ? "Arraste para girar · Toque nos setores"
+      : value === "seat" ? "Arraste para olhar · Toque em outro setor" : "Arraste para olhar ao redor";
     venue.setView(value, selection.id);
   }
 
   function positionMarkers(mode, positions) {
+    markers.hidden = mode !== "overview";
+    if (markers.hidden) return;
     for (const [id, button] of markerButtons) {
       const point = positions[id];
-      button.hidden = mode !== "overview" || !point.visible;
+      button.hidden = !point.visible;
       button.style.left = point.x + "px";
       button.style.top = point.y + "px";
     }
@@ -154,12 +164,12 @@
   async function loadVenue() {
     setCameraControlsEnabled(false);
     try {
-      const { mount } = await import("./stadium-revisao-2026.js?v=c52279358960");
-      venue = await mount(canvas, positionMarkers);
+      const { mount } = await import("./stadium-revisao-2026.js?v=telao-voo-2026");
+      venue = await mount(canvas, positionMarkers, id => choose(sectors.find(item => item.id === id)));
       canvas.addEventListener("webglcontextlost", showFallback, { once: true });
       stage.classList.add("is-ready");
       setCameraControlsEnabled(true);
-      setView("overview");
+      setView(view);
       endLoading();
     } catch (error) {
       console.error("Não foi possível renderizar a Curuzu em 3D.", error);
