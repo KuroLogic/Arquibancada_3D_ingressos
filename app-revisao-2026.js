@@ -2,10 +2,10 @@
   "use strict";
 
   const sectors = [
-    { id:"central", name:"Arquibancada Central", short:"Central", detail:"Dr. Wilson Fiel · Vista lateral", price:55, color:"#86d9ff" },
-    { id:"curuzu", name:"Travessa Curuzu", short:"Curuzu", detail:"Atrás do gol · Descoberta", price:35, color:"#8edcb6" },
-    { id:"chaco", name:"Travessa do Chaco", short:"Chaco", detail:"Atrás do gol · Descoberta", price:35, color:"#efc48c" },
-    { id:"cativas", name:"Cadeiras Cativas", short:"Cativas", detail:"Vista lateral · Coberta", price:90, color:"#bcb6ff" }
+    { id:"central", name:"Arquibancada Central", detail:"Dr. Wilson Fiel · Vista lateral", price:55, color:"#86d9ff" },
+    { id:"curuzu", name:"Travessa Curuzu", detail:"Atrás do gol · Descoberta", price:35, color:"#8edcb6" },
+    { id:"chaco", name:"Travessa do Chaco", detail:"Atrás do gol · Descoberta", price:35, color:"#efc48c" },
+    { id:"cativas", name:"Cadeiras Cativas", detail:"Vista lateral · Coberta", price:90, color:"#bcb6ff" }
   ];
   const match = "Paysandu × Seleção Paraense";
   const eventDate = "24 de janeiro de 2027, às 16h";
@@ -18,7 +18,6 @@
     return element;
   };
   const selector = byId("sectors");
-  const markers = byId("markers");
   const canvas = byId("stadium");
   const dialog = byId("flow");
   const dialogTitle = byId("flow-title");
@@ -38,7 +37,7 @@
   };
   const cameraControls = ["zoom-in", "zoom-out", "reset-camera"].map(byId);
   const sectorButtons = new Map();
-  const markerButtons = new Map();
+  const lightControls = { day: byId("light-day"), night: byId("light-night") };
   const orderKey = "curuzu-360-demo-orders-v1";
   const methods = { pix:"Pix", card:"Cartão" };
   let selection = sectors[0];
@@ -86,25 +85,12 @@
     selector.append(button);
     sectorButtons.set(sector.id, button);
 
-    const marker = make("button", null, "marker");
-    marker.type = "button";
-    marker.hidden = true;
-    marker.setAttribute("aria-label", sector.name);
-    marker.style.setProperty("--sector-color", sector.color);
-    marker.append(make("span"), document.createTextNode(sector.short));
-    marker.addEventListener("click", () => {
-      choose(sector);
-      canvas.focus({ preventScroll: true });
-    });
-    markers.append(marker);
-    markerButtons.set(sector.id, marker);
   }
 
   function render() {
     for (const sector of sectors) {
       const selected = String(sector === selection);
       sectorButtons.get(sector.id).setAttribute("aria-pressed", selected);
-      markerButtons.get(sector.id).setAttribute("aria-pressed", selected);
     }
     byId("quantity").value = quantity;
     byId("minus").disabled = quantity <= 1;
@@ -121,24 +107,13 @@
     viewLabel.hidden = value === "overview";
     viewLabel.textContent = viewNames[value] ?? selection.name;
     byId("stage-instruction").textContent = value === "overview"
-      ? "Arraste para girar · Toque nos setores"
+      ? "Arraste para girar · Toque na arquibancada"
       : value === "seat" ? "Arraste para olhar · Toque em outro setor" : "Arraste para olhar ao redor";
     venue.setView(value, selection.id);
   }
 
-  function positionMarkers(mode, positions) {
-    markers.hidden = mode !== "overview";
-    if (markers.hidden) return;
-    for (const [id, button] of markerButtons) {
-      const point = positions[id];
-      button.hidden = !point.visible;
-      button.style.left = point.x + "px";
-      button.style.top = point.y + "px";
-    }
-  }
-
   function setCameraControlsEnabled(enabled) {
-    for (const button of [...Object.values(viewControls), ...cameraControls]) {
+    for (const button of [...Object.values(viewControls), ...cameraControls, ...Object.values(lightControls)]) {
       button.disabled = !enabled;
     }
   }
@@ -157,15 +132,14 @@
     stage.classList.remove("is-ready");
     stage.classList.add("is-fallback");
     setCameraControlsEnabled(false);
-    for (const button of markerButtons.values()) button.hidden = true;
     endLoading();
   }
 
   async function loadVenue() {
     setCameraControlsEnabled(false);
     try {
-      const { mount } = await import("./stadium-revisao-2026.js?v=telao-voo-2026");
-      venue = await mount(canvas, positionMarkers, id => choose(sectors.find(item => item.id === id)));
+      const { mount } = await import("./stadium-revisao-2026.js?v=halo-setor-1");
+      venue = await mount(canvas, id => choose(sectors.find(item => item.id === id)));
       canvas.addEventListener("webglcontextlost", showFallback, { once: true });
       stage.classList.add("is-ready");
       setCameraControlsEnabled(true);
@@ -179,6 +153,15 @@
 
   for (const [name, button] of Object.entries(viewControls)) {
     button.addEventListener("click", () => setView(name));
+  }
+  for (const [time, button] of Object.entries(lightControls)) {
+    button.addEventListener("click", () => {
+      if (!venue) return;
+      venue.setNight(time === "night");
+      for (const [name, control] of Object.entries(lightControls)) {
+        control.setAttribute("aria-pressed", String(name === time));
+      }
+    });
   }
   void loadVenue();
   byId("zoom-in").addEventListener("click", () => venue?.zoom(1));
