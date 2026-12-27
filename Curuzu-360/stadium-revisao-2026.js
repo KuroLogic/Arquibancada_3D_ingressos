@@ -109,7 +109,7 @@ export async function mount(canvas, selectSector) {
   decoder.setDecoderPath(new URL("./vendor/draco/", import.meta.url).href);
   const cores = navigator.hardwareConcurrency || 4;
   decoder.setWorkerLimit(Math.min(4, Math.max(2, cores - 3)));
-  decoder.preload();
+  decoder.preload(typeof WebAssembly === "object" && cores >= 4 ? 2 : 0);
   const loader = new GLTFLoader().setDRACOLoader(decoder);
   const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=entorno-1", import.meta.url).href);
 
@@ -200,6 +200,10 @@ export async function mount(canvas, selectSector) {
       }
     });
     lighting = createStadiumLighting(scene, model.scene, renderer, sun, hemisphere);
+    // The stadium and city are static. Their matrices are already current;
+    // keep camera and lighting updates independent of the model transforms.
+    model.scene.traverse(object => { object.matrixAutoUpdate = false; });
+    scene.matrixAutoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
   } catch (error) {
     reflections.dispose();
@@ -499,7 +503,10 @@ export async function mount(canvas, selectSector) {
     event.preventDefault();
     zoom(event.deltaY < 0 ? 1 : -1);
   }, { passive: false });
-  new ResizeObserver(drawSoon).observe(canvas);
+  new ResizeObserver(() => {
+    // The first notification often repeats the size already drawn at mount.
+    if (canvas.clientWidth !== lastWidth || canvas.clientHeight !== lastHeight) drawSoon();
+  }).observe(canvas);
   draw();
   // Initialize Rust after the first image; a blocked module never prevents
   // users from viewing the stadium or selecting a sector.

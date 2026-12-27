@@ -332,9 +332,27 @@ class DRACOLoader extends Loader {
 
 	}
 
-	preload() {
+	preload( warmWorkers = 0 ) {
 
-		this._initDecoder();
+		const ready = this._initDecoder();
+		// The decoder modules are compiled while the GLB is still downloading.
+		// Reserve only zero-cost slots and release them as soon as they exist.
+		const count = Math.min( warmWorkers, this.workerLimit );
+		ready.then( () => {
+
+			if ( this.workerSourceURL === '' ) return;
+			for ( let i = this.workerPool.length; i < count; i ++ ) {
+
+				const taskID = this.workerNextTaskID ++;
+				this._getWorker( taskID, 0 ).then( worker => {
+
+					this._releaseTask( worker, taskID );
+
+				} ).catch( () => {} );
+
+			}
+
+		} ).catch( () => {} ); // The actual decode still propagates its error.
 
 		return this;
 

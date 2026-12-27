@@ -98,7 +98,7 @@
     byId("total-price").textContent = currency.format(selection.price * quantity);
   }
 
-  function setView(value) {
+  function setView(value, updateCamera = true) {
     if (!venue) return;
     view = value;
     for (const [name, button] of Object.entries(viewControls)) {
@@ -109,7 +109,7 @@
     byId("stage-instruction").textContent = value === "overview"
       ? "Arraste para girar · Toque na arquibancada"
       : value === "seat" ? "Arraste para olhar · Toque em outro setor" : "Arraste para olhar ao redor";
-    venue.setView(value, selection.id);
+    if (updateCamera) venue.setView(value, selection.id);
   }
 
   function setCameraControlsEnabled(enabled) {
@@ -138,12 +138,12 @@
   async function loadVenue() {
     setCameraControlsEnabled(false);
     try {
-      const { mount } = await import("./stadium-revisao-2026.js?v=entorno-1");
+      const { mount } = await import("./stadium-runtime.js?v=perf-1");
       venue = await mount(canvas, id => choose(sectors.find(item => item.id === id)));
       canvas.addEventListener("webglcontextlost", showFallback, { once: true });
       stage.classList.add("is-ready");
       setCameraControlsEnabled(true);
-      setView(view);
+      setView(view, view !== "overview");
       endLoading();
     } catch (error) {
       console.error("Não foi possível renderizar a Curuzu em 3D.", error);
