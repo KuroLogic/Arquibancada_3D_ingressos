@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
-import { createStadiumLighting, createStandHighlight } from "./stadium-lighting.js?v=horizonte-2";
+import { createStadiumLighting, createStandHighlight } from "./stadium-lighting.js?v=halo-setor-1";
 
-import { stabilizeSurfaces, nearClipForView } from "./stadium-surface-fixes.js?v=superficies-1";
+import { stabilizeSurfaces, nearClipForView } from "./stadium-surface-fixes.js?v=halo-setor-1";
 
 const sectors = {
   curuzu: { eye: [66.6, 4.4, -9], target: [0, .8, 0] },

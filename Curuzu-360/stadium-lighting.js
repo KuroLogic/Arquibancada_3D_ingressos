@@ -254,7 +254,15 @@ export function createStadiumLighting(scene, model, renderer, sun, hemisphere) {
 const outlines = {
   central: { color: 0x79dbff, corners: [[-37, .72, -46.6], [61.14, .72, -46.6], [61.14,10.03,-65.12], [-37,10.03,-65.12]] },
   cativas: { color: 0xbcb6ff, corners: [[-59.35,2.96,42.85], [61.28,2.96,42.85], [61.28,6.08,48.39], [-59.35,6.08,48.39]] },
-  cativasRoof: { color: 0xbcb6ff, corners: [[-59.6,8.67,41.9], [61.32,8.67,41.9], [61.32,8.64,48.75], [-59.6,8.64,48.75]] },
+  // In the aerial view, trace the entire covered sector: the front
+  // seating/walkway edge, the outer ends, and the rear edge of the roof.
+  // The roof is wider than the stepped seating; keeping the front edge
+  // outside its overhang makes the selected sector visible from midfield.
+  cativasOverview: { color: 0xbcb6ff, corners: [
+    [-59.9, 2.70, 41.05], [61.75, 2.70, 41.05],
+    [61.75, 2.96, 42.85], [61.75, 8.64, 49.12],
+    [-59.9, 8.64, 49.12], [-59.9, 2.96, 42.85]
+  ] },
   chaco: { color: 0xffcd91, corners: [[-62.65,.27,-35.9], [-62.65,.27,37.55], [-70.57,4.07,37.55], [-70.57,4.07,-35.9]] },
   curuzu: { color: 0x8ff0c8, corners: [[62.72,.27,-39.1], [62.72,.27,37.8], [70.7,4.08,37.8], [70.7,4.08,-39.1]] }
 };
@@ -280,7 +288,7 @@ export function createStandHighlight(scene) {
       })
     );
     const daylightColors = {
-      central: 0x008fdd, cativas: 0x7565ef, cativasRoof: 0x7565ef,
+      central: 0x008fdd, cativas: 0x7565ef, cativasOverview: 0x7565ef,
       chaco: 0xed931c, curuzu: 0x00bb85
     };
     const halo = new THREE.Mesh(
@@ -330,7 +338,7 @@ export function createStandHighlight(scene) {
   scene.add(group);
   return {
     show(hovered, aerial) {
-      const edge = hovered === "cativas" && aerial ? "cativasRoof" : hovered;
+      const edge = hovered === "cativas" && aerial ? "cativasOverview" : hovered;
       for (const [id, { core, halo }] of meshes) {
         core.visible = halo.visible = id === edge;
       }
