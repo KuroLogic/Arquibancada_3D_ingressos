@@ -9,7 +9,16 @@
   <link rel="stylesheet" href="./styles-revisao-2026.css?v=halo-cidade-1">
   <link rel="icon" type="image/png" href="./assets/escudo-paysandu.png?v=oficial">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script type="module" src="./app-revisao-2026.js?v=halo-setor-1"></script>
+  <!-- Download the model and the module graph concurrently. -->
+  <link rel="preload" href="./assets/curuzu-patio-chaco.glb?v=entorno-1" as="fetch" crossorigin="anonymous" fetchpriority="high">
+  <link rel="preload" href="./vendor/draco/draco_wasm_wrapper.js" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="./vendor/draco/draco_decoder.wasm" as="fetch" crossorigin="anonymous">
+  <link rel="modulepreload" href="./stadium-revisao-2026.js?v=entorno-1">
+  <link rel="modulepreload" href="./vendor/three.module.min.js">
+  <link rel="modulepreload" href="./vendor/three.core.min.js">
+  <link rel="modulepreload" href="./vendor/loaders/DRACOLoader.js">
+  <link rel="modulepreload" href="./vendor/loaders/GLTFLoader.js">
+  <script type="module" src="./app-revisao-2026.js?v=entorno-1"></script>
 </head>
 <body>
   <a class="skip" href="#partida">Ir para a partida</a>

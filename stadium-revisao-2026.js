@@ -3,7 +3,7 @@ import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 import { createStadiumLighting, createStandHighlight } from "./stadium-lighting.js?v=halo-setor-1";
 
-import { stabilizeSurfaces, nearClipForView } from "./stadium-surface-fixes.js?v=halo-setor-1";
+import { stabilizeSurfaces, nearClipForView, detailTurf } from "./stadium-surface-fixes.js?v=entorno-1";
 
 const sectors = {
   curuzu: { eye: [66.6, 4.4, -9], target: [0, .8, 0] },
@@ -104,6 +104,15 @@ export async function mount(canvas, selectSector) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
+  // Start downloading/decoding while creating the environment.
+  const decoder = new DRACOLoader();
+  decoder.setDecoderPath(new URL("./vendor/draco/", import.meta.url).href);
+  const cores = navigator.hardwareConcurrency || 4;
+  decoder.setWorkerLimit(Math.min(4, Math.max(2, cores - 3)));
+  decoder.preload();
+  const loader = new GLTFLoader().setDRACOLoader(decoder);
+  const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=entorno-1", import.meta.url).href);
+
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xb7d6e9, 395, 850);
   const hemisphere = new THREE.HemisphereLight(0xc7e6ff, 0xb4a28e, 1.08);
@@ -155,14 +164,12 @@ export async function mount(canvas, selectSector) {
   const picker = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const stadiumMeshes = [];
+  const stadiumBounds = [];
+  let acceleratedPick = null;
 
-  const decoder = new DRACOLoader();
-  decoder.setDecoderPath(new URL("./vendor/draco/", import.meta.url).href);
-  decoder.setWorkerLimit(2);
-  const loader = new GLTFLoader().setDRACOLoader(decoder);
   let lighting;
   try {
-    const model = await loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=telao-2", import.meta.url).href);
+    const model = await modelPending;
     const textures = new Set();
     const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     model.scene.traverse(object => {
@@ -183,10 +190,14 @@ export async function mount(canvas, selectSector) {
     scene.add(model.scene);
     model.scene.updateMatrixWorld(true);
     stabilizeSurfaces(model.scene, renderer.capabilities.getMaxAnisotropy());
+    detailTurf(model.scene);
     const interior = bounds([-72, 0, -66], [72, 22, 53]);
     const box = new THREE.Box3();
     model.scene.traverse(object => {
-      if (object.isMesh && box.setFromObject(object).intersectsBox(interior)) stadiumMeshes.push(object);
+      if (object.isMesh && box.setFromObject(object).intersectsBox(interior)) {
+        stadiumMeshes.push(object);
+        stadiumBounds.push(...box.min.toArray(), ...box.max.toArray());
+      }
     });
     lighting = createStadiumLighting(scene, model.scene, renderer, sun, hemisphere);
     renderer.shadowMap.needsUpdate = true;
@@ -395,7 +406,7 @@ export async function mount(canvas, selectSector) {
     if (!stands.some(([id, box]) => canSelect(id) && picker.ray.intersectsBox(box))) return;
     // A bounding box alone would also catch the sky above stepped rows.
     // Respect foreground occlusion, but allow looking through pitch glass.
-    const hit = picker.intersectObjects(stadiumMeshes, false).find(({ object, face }) => {
+    const hit = acceleratedPick ? acceleratedPick(picker) : picker.intersectObjects(stadiumMeshes, false).find(({ object, face }) => {
       const material = Array.isArray(object.material) ? object.material[face.materialIndex] : object.material;
       return !material.transparent;
     });
@@ -490,6 +501,24 @@ export async function mount(canvas, selectSector) {
   }, { passive: false });
   new ResizeObserver(drawSoon).observe(canvas);
   draw();
+  // Initialize Rust after the first image; a blocked module never prevents
+  // users from viewing the stadium or selecting a sector.
+  canvas.dataset.pickerEngine = "js";
+  const initPicker = () => {
+    import("./wasm/stand-picker.js?v=1")
+      .then(({ createStandPicker }) => createStandPicker(stadiumMeshes, stadiumBounds))
+      .then(pick => {
+        if (pick) {
+          acceleratedPick = pick;
+          canvas.dataset.pickerEngine = "wasm";
+        }
+      })
+      .catch(() => { /* preserve the original picking path */ });
+  };
+  if ("WebAssembly" in window) {
+    if ("requestIdleCallback" in window) window.requestIdleCallback(initPicker, { timeout: 1800 });
+    else setTimeout(initPicker, 800);
+  }
   function setNight(enabled) {
     const to = Number(enabled);
     if (reducedMotion.matches || Math.abs(timeOfDay - to) < .005) {
