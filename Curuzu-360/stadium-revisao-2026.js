@@ -3,7 +3,7 @@ import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
 import { createStadiumLighting, createStandHighlight } from "./stadium-lighting.js?v=halo-setor-1";
 
-import { stabilizeSurfaces, nearClipForView } from "./stadium-surface-fixes.js?v=halo-setor-1";
+import { stabilizeSurfaces, nearClipForView, detailTurf } from "./stadium-surface-fixes.js?v=entorno-1";
 
 const sectors = {
   curuzu: { eye: [66.6, 4.4, -9], target: [0, .8, 0] },
@@ -111,7 +111,7 @@ export async function mount(canvas, selectSector) {
   decoder.setWorkerLimit(Math.min(4, Math.max(2, cores - 3)));
   decoder.preload();
   const loader = new GLTFLoader().setDRACOLoader(decoder);
-  const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=telao-2", import.meta.url).href);
+  const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=entorno-1", import.meta.url).href);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xb7d6e9, 395, 850);
@@ -190,6 +190,7 @@ export async function mount(canvas, selectSector) {
     scene.add(model.scene);
     model.scene.updateMatrixWorld(true);
     stabilizeSurfaces(model.scene, renderer.capabilities.getMaxAnisotropy());
+    detailTurf(model.scene);
     const interior = bounds([-72, 0, -66], [72, 22, 53]);
     const box = new THREE.Box3();
     model.scene.traverse(object => {
