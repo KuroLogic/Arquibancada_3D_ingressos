@@ -111,7 +111,7 @@ export async function mount(canvas, selectSector) {
   decoder.setWorkerLimit(Math.min(4, Math.max(2, cores - 3)));
   decoder.preload(typeof WebAssembly === "object" && cores >= 4 ? 2 : 0);
   const loader = new GLTFLoader().setDRACOLoader(decoder);
-  const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=entorno-1", import.meta.url).href);
+  const modelPending = loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=escudos-vidro-1", import.meta.url).href);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xb7d6e9, 395, 850);

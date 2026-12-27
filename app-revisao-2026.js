@@ -138,7 +138,7 @@
   async function loadVenue() {
     setCameraControlsEnabled(false);
     try {
-      const { mount } = await import("./stadium-runtime.js?v=perf-1");
+      const { mount } = await import("./stadium-runtime.js?v=escudos-vidro-1");
       venue = await mount(canvas, id => choose(sectors.find(item => item.id === id)));
       canvas.addEventListener("webglcontextlost", showFallback, { once: true });
       stage.classList.add("is-ready");
