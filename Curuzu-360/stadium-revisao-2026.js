@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { DRACOLoader } from "./vendor/loaders/DRACOLoader.js";
 import { GLTFLoader } from "./vendor/loaders/GLTFLoader.js";
+import { createStadiumLighting, createStandHighlight } from "./stadium-lighting.js?v=horizonte-2";
+
+import { stabilizeSurfaces, nearClipForView } from "./stadium-surface-fixes.js?v=superficies-1";
 
 const sectors = {
-  curuzu: { marker: [66, 14, 7], eye: [66.6, 4.4, -9], target: [0, .8, 0] },
-  chaco: { marker: [-66, 14, -5], eye: [-66.6, 4.4, 9], target: [0, .8, 0] },
-  central: { marker: [2, 20, -55], eye: [7, 6.4, -55.8], target: [0, .8, 0] },
-  cativas: { marker: [5, 17, 46], eye: [-7, 5.8, 46.1], target: [0, .8, 0] }
+  curuzu: { eye: [66.6, 4.4, -9], target: [0, .8, 0] },
+  chaco: { eye: [-66.6, 4.4, 9], target: [0, .8, 0] },
+  central: { eye: [7, 6.4, -55.8], target: [0, .8, 0] },
+  cativas: { eye: [-7, 5.8, 46.1], target: [0, .8, 0] }
 };
 const places = {
   facade: { eye: [-1.4, 2.95, 63.5], target: [1, 5.2, 49.8], focal: .82 },
@@ -86,7 +89,7 @@ const stands = Object.entries({
   curuzu: bounds([60.3, .6, -40], [71.7, 7.3, 39.6])
 });
 
-export async function mount(canvas, positionMarkers, selectSector) {
+export async function mount(canvas, selectSector) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: false,
@@ -102,9 +105,9 @@ export async function mount(canvas, positionMarkers, selectSector) {
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xc0d8e8);
-  scene.fog = new THREE.Fog(0xc0d8e8, 186, 455);
-  scene.add(new THREE.HemisphereLight(0xc7e6ff, 0xb4a28e, 1.08));
+  scene.fog = new THREE.Fog(0xb7d6e9, 395, 850);
+  const hemisphere = new THREE.HemisphereLight(0xc7e6ff, 0xb4a28e, 1.08);
+  scene.add(hemisphere);
   const sun = new THREE.DirectionalLight(0xffefdb, 2.95);
   sun.position.set(-56, 124, 163);
   sun.castShadow = true;
@@ -146,7 +149,7 @@ export async function mount(canvas, positionMarkers, selectSector) {
   pmrem.dispose();
   domeGeometry.dispose();
   domeMaterial.dispose();
-  const camera = new THREE.PerspectiveCamera(41, 1, .25, 650);
+  const camera = new THREE.PerspectiveCamera(41, 1, .25, 1100);
   const forward = new THREE.Vector3();
   const projected = new THREE.Vector3();
   const picker = new THREE.Raycaster();
@@ -157,21 +160,35 @@ export async function mount(canvas, positionMarkers, selectSector) {
   decoder.setDecoderPath(new URL("./vendor/draco/", import.meta.url).href);
   decoder.setWorkerLimit(2);
   const loader = new GLTFLoader().setDRACOLoader(decoder);
+  let lighting;
   try {
-    const model = await loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=telao-voo-2026", import.meta.url).href);
+    const model = await loader.loadAsync(new URL("./assets/curuzu-patio-chaco.glb?v=telao-2", import.meta.url).href);
+    const textures = new Set();
+    const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     model.scene.traverse(object => {
       if (!object.isMesh) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
+      // Preserve texture detail on oblique surfaces such as the pitch, seats
+      // and facade, without enlarging the texture files or adding a post-pass.
+      for (const material of materials) {
+        const map = material.map;
+        if (!map || textures.has(map)) continue;
+        textures.add(map);
+        map.anisotropy = anisotropy;
+        map.needsUpdate = true;
+      }
       object.receiveShadow = !materials.some(material => material.transparent);
       object.castShadow = object.receiveShadow && !object.name.includes("Horizonte");
     });
     scene.add(model.scene);
     model.scene.updateMatrixWorld(true);
-    const interior = bounds([-72, 0, -66], [72, 22, 52]);
+    stabilizeSurfaces(model.scene, renderer.capabilities.getMaxAnisotropy());
+    const interior = bounds([-72, 0, -66], [72, 22, 53]);
     const box = new THREE.Box3();
     model.scene.traverse(object => {
       if (object.isMesh && box.setFromObject(object).intersectsBox(interior)) stadiumMeshes.push(object);
     });
+    lighting = createStadiumLighting(scene, model.scene, renderer, sun, hemisphere);
     renderer.shadowMap.needsUpdate = true;
   } catch (error) {
     reflections.dispose();
@@ -181,8 +198,10 @@ export async function mount(canvas, positionMarkers, selectSector) {
     decoder.dispose();
   }
 
+  const highlight = createStandHighlight(scene);
   let mode = "overview";
   let sector = "central";
+  highlight.show(null, true);
   let orbit = { ...initialOrbit };
   let seat = viewpoint(sectors[sector]);
   let frame = 0;
@@ -190,9 +209,17 @@ export async function mount(canvas, positionMarkers, selectSector) {
   let lastWidth = 0;
   let lastHeight = 0;
   let lastRatio = 0;
+  let motionUntil = 0;
+  let settleTimer = 0;
+  let motionScale = 1;
+  let lastAnimatedFrame = 0;
+  let slowFrames = 0;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const destination = new THREE.Vector3();
   let flight = null;
+  let timeOfDay = 0;
+  let timeTransition = null;
+  let hoveredStand = null;
 
   function startFlight(target) {
     const start = camera.position.clone();
@@ -208,19 +235,40 @@ export async function mount(canvas, positionMarkers, selectSector) {
     };
   }
 
-  function draw(now) {
+  function markMotion() {
+    motionUntil = performance.now() + 150;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(drawSoon, 165);
+  }
+
+  function resizeBuffer(width, height, now, animated) {
+    // Render at display density when still (including Retina screens), with
+    // limited supersampling on standard displays. Use a smaller buffer during
+    // movement and cap total pixels rather than penalizing narrow viewports.
+    const moving = animated || now < motionUntil;
+    const dpr = devicePixelRatio || 1;
+    const idleDensity = Math.min(2.25, Math.max(1.5, dpr));
+    const motionDensity = Math.min(1.6, Math.max(1.15, dpr));
+    const pixelBudget = moving ? 1_100_000 : 2_400_000;
+    const density = Math.min(idleDensity, Math.sqrt(pixelBudget / (width * height)));
+    const ratio = moving ? Math.min(density, motionDensity) * motionScale : density;
+
+    if (width !== lastWidth || height !== lastHeight || ratio !== lastRatio) {
+      // One resize, not an intermediate allocation at the old CSS dimensions.
+      renderer.setDrawingBufferSize(width, height, ratio);
+      lastWidth = width;
+      lastHeight = height;
+      lastRatio = ratio;
+      return true;
+    }
+    return false;
+  }
+
+  function draw(now = performance.now()) {
     frame = 0;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height || renderer.getContext().isContextLost()) return;
-    const ratio = Math.min(width < 620 ? 1.25 : 1.6, devicePixelRatio || 1);
-    if (width !== lastWidth || height !== lastHeight || ratio !== lastRatio) {
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(width, height, false);
-      lastWidth = width;
-      lastHeight = height;
-      lastRatio = ratio;
-    }
     camera.aspect = width / height;
     camera.up.copy(up);
     const overview = mode === "overview";
@@ -256,19 +304,34 @@ export async function mount(canvas, positionMarkers, selectSector) {
         drawSoon();
       }
     }
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
-    if (!overview || flight) {
-      positionMarkers("seat");
-      return;
+    if (timeTransition) {
+      const { start, from, to, duration } = timeTransition;
+      const progress = clamp((now - start) / duration, 0, 1);
+      timeOfDay = lerp(from, to, smoothstep(progress, 0, 1));
+      lighting.setTime(timeOfDay);
+      highlight.setTime(timeOfDay);
+      if (progress === 1) timeTransition = null;
+      else drawSoon();
     }
-    positionMarkers(mode, Object.fromEntries(Object.entries(sectors).map(([id, item]) => {
-      projected.set(...item.marker).project(camera);
-      const x = width * (.5 + projected.x / 2);
-      const y = height * (.5 - projected.y / 2);
-      return [id, { x, y, visible: projected.z > -1 && projected.z < 1 &&
-        x > 35 && x < width - 35 && y > 56 && y < height - 45 }];
-    })));
+    const animated = Boolean(flight || timeTransition);
+    // Learn from sustained animation frame times, not from idle pauses or
+    // isolated shader/resize spikes. Once reduced, hold the new motion scale
+    // for the session to avoid repeated framebuffer allocations.
+    if (animated && lastAnimatedFrame) {
+      slowFrames = now - lastAnimatedFrame > 28 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 4) {
+        motionScale = Math.max(.65, motionScale * .85);
+        slowFrames = 0;
+      }
+    } else {
+      slowFrames = 0;
+    }
+    const resized = resizeBuffer(width, height, now, animated);
+    lastAnimatedFrame = animated && !resized ? now : 0;
+    camera.near = nearClipForView(overview, Boolean(flight), camera.position.y);
+    camera.updateProjectionMatrix();
+    lighting.updateCamera(camera);
+    renderer.render(scene, camera);
   }
 
   function drawSoon() {
@@ -287,11 +350,13 @@ export async function mount(canvas, positionMarkers, selectSector) {
     }
     mode = view;
     sector = id;
+    syncHighlight();
     seat = viewpoint(places[mode] ?? sectors[sector]);
     drawSoon();
   }
 
   function rotate(x, y) {
+    markMotion();
     clearHover();
     if (mode === "overview") {
       orbit.yaw -= x * .006;
@@ -304,6 +369,7 @@ export async function mount(canvas, positionMarkers, selectSector) {
   }
 
   function zoom(direction) {
+    markMotion();
     clearHover();
     if (mode === "overview") orbit.distance = clamp(orbit.distance * .87 ** direction, 99, 284);
     else seat.zoom = clamp(seat.zoom * 1.14 ** direction, .8, 2);
@@ -315,27 +381,50 @@ export async function mount(canvas, positionMarkers, selectSector) {
     setView(mode, sector);
   }
 
+  function canPickStand() {
+    return (mode === "overview" || mode === "seat") && !flight;
+  }
+
   function pickStand(x, y) {
-    if (mode !== "seat" || flight) return;
+    if (!canPickStand()) return;
     const rect = canvas.getBoundingClientRect();
     ndc.set(2 * (x - rect.left) / rect.width - 1, 1 - 2 * (y - rect.top) / rect.height);
     picker.setFromCamera(ndc, camera);
-    if (!stands.some(([id, box]) => id !== sector && picker.ray.intersectsBox(box))) return;
+    const aerial = mode === "overview";
+    const canSelect = id => aerial || id !== sector;
+    if (!stands.some(([id, box]) => canSelect(id) && picker.ray.intersectsBox(box))) return;
     // A bounding box alone would also catch the sky above stepped rows.
     // Respect foreground occlusion, but allow looking through pitch glass.
     const hit = picker.intersectObjects(stadiumMeshes, false).find(({ object, face }) => {
       const material = Array.isArray(object.material) ? object.material[face.materialIndex] : object.material;
       return !material.transparent;
     });
-    if (hit) return stands.find(([id, box]) => id !== sector && box.containsPoint(hit.point))?.[0];
+    if (!hit) return;
+    return stands.find(([id, box]) => canSelect(id) && box.containsPoint(hit.point))?.[0];
   }
 
-  let hoverTimer;
+  function syncHighlight() {
+    highlight.show(canPickStand() ? hoveredStand : null, mode === "overview");
+  }
+
+  let hoverTimer = 0;
+  let mousePoint = null;
+  function setHoveredStand(id) {
+    if (hoveredStand === id) return;
+    hoveredStand = id;
+    canvas.style.cursor = id ? "pointer" : "";
+    syncHighlight();
+    drawSoon();
+  }
+
   function clearHover() {
     clearTimeout(hoverTimer);
-    canvas.style.cursor = "";
+    hoverTimer = 0;
+    mousePoint = null;
+    setHoveredStand(null);
   }
   canvas.addEventListener("pointerleave", clearHover);
+  window.addEventListener("blur", clearHover);
   canvas.addEventListener("pointerdown", event => {
     clearHover();
     if (pointer) {
@@ -344,20 +433,20 @@ export async function mount(canvas, positionMarkers, selectSector) {
     }
     if (event.button !== 0 || !event.isPrimary) return;
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY,
-      canPick: mode === "seat" && !flight, dragging: false,
+      canPick: canPickStand(), dragging: false,
       threshold: event.pointerType === "touch" ? 9 : 5 };
     canvas.setPointerCapture(event.pointerId);
     canvas.classList.add("dragging");
   });
   canvas.addEventListener("pointermove", event => {
     if (!pointer) {
-      if (mode === "seat" && !flight && event.pointerType === "mouse") {
-        clearTimeout(hoverTimer);
-        const { clientX, clientY } = event;
-        // Only raycast once the mouse settles, never on every animation frame.
-        hoverTimer = setTimeout(() => {
-          canvas.style.cursor = pickStand(clientX, clientY) ? "pointer" : "";
-        }, 55);
+      if (canPickStand() && event.pointerType === "mouse") {
+        mousePoint = [event.clientX, event.clientY];
+        // Throttle picking while retaining the latest position during movement.
+        if (!hoverTimer) hoverTimer = setTimeout(() => {
+          hoverTimer = 0;
+          if (mousePoint) setHoveredStand(pickStand(...mousePoint) ?? null);
+        }, 36);
       }
       return;
     }
@@ -375,6 +464,9 @@ export async function mount(canvas, positionMarkers, selectSector) {
       Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) < pointer.threshold;
     pointer = null;
     canvas.classList.remove("dragging");
+    motionUntil = 0;
+    clearTimeout(settleTimer);
+    drawSoon();
     if (tap) {
       const id = pickStand(event.clientX, event.clientY);
       if (id) selectSector(id);
@@ -398,5 +490,21 @@ export async function mount(canvas, positionMarkers, selectSector) {
   }, { passive: false });
   new ResizeObserver(drawSoon).observe(canvas);
   draw();
-  return { setView, zoom, reset };
+  function setNight(enabled) {
+    const to = Number(enabled);
+    if (reducedMotion.matches || Math.abs(timeOfDay - to) < .005) {
+      timeTransition = null;
+      timeOfDay = to;
+      lighting.setTime(to);
+      highlight.setTime(to);
+    } else {
+      timeTransition = {
+        from: timeOfDay, to, start: performance.now(),
+        duration: Math.max(300, 2500 * Math.abs(to - timeOfDay))
+      };
+    }
+    drawSoon();
+  }
+
+  return { setView, setNight, zoom, reset };
 }

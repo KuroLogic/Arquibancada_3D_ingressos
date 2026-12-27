@@ -48,20 +48,13 @@ h1 em{font-style:normal;color:var(--accent)}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas.dragging{cursor:grabbing}
 .map-fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#091521af,transparent 22%,transparent 68%,#081420bd),radial-gradient(ellipse at center,transparent 60%,#05121d47)}
-.map-top{position:absolute;top:15px;left:15px;right:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.map-top{position:absolute;top:15px;left:15px;right:15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;pointer-events:none}
 .switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #475b6b;background:#0c1723e8;border-radius:11px;pointer-events:auto}
 .switch button{border:0;background:transparent;border-radius:7px;padding:7px 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#c2d3e0;font-size:14px;font-weight:650;white-space:nowrap}
 .switch button[aria-pressed="true"]{background:#284359;color:#ecf8ff}
 .switch button:hover:enabled{color:#fff}
 .switch svg{width:16px;height:16px}
-.map-badge{font-size:11px;letter-spacing:.13em;font-weight:800;color:#dce9f3}
-.markers{position:absolute;inset:0;pointer-events:none}
-.marker{position:absolute;transform:translate(-50%,-50%);padding:4px 8px;min-height:30px;border-radius:7px;border:1px solid #647e93;background:#102237ed;box-shadow:0 3px 9px #031019aa;color:#eff8ff;white-space:nowrap;font-size:12px;font-weight:750;pointer-events:auto;display:inline-flex;align-items:center;gap:5px}
-.marker span,.sector-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sector-color);flex:none}
-.marker[aria-pressed="true"]{background:#98defd;border-color:#d5f4ff;color:#0a2839;z-index:1}
-.marker[aria-pressed="true"] span{background:#174d6b}
-.marker:hover{border-color:#fff;z-index:2}
-.marker[hidden],.fallback[hidden]{display:none}
+.lighting-switch{margin-inline-start:auto}
 .camera{position:absolute;right:13px;bottom:14px;display:grid;padding:2px;border:1px solid #4a6071;background:#0d1b29ed;border-radius:9px}
 .camera button{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;font-size:22px;padding:0;line-height:1}
 .camera button + button{border-top:1px solid #344757}
@@ -122,7 +115,7 @@ dialog::backdrop{background:#040a11c7;backdrop-filter:blur(4px)}
 .payments input{accent-color:var(--accent)}
 @media(max-width:1000px){.shell{width:calc(100% - 38px)}.booking{grid-template-columns:minmax(0,1fr) 319px;gap:13px}.selection{padding:13px}.match{width:319px}.stage{height:480px}}
 @media(max-width:770px){.booking{grid-template-columns:1fr;row-gap:11px}.intro{padding:28px 0 17px;align-items:start;flex-direction:column;gap:14px}.match{width:100%}.teams{justify-content:flex-start;gap:10px}.stage{height:clamp(345px,68vw,450px)}.top-inner{min-height:56px}.faqs{grid-template-columns:1fr}.selection{padding:16px}}
-@media(max-width:490px){.shell{width:calc(100% - 24px)}.top nav{display:none}.top-inner{gap:8px}.brand{font-size:15px}.brand-icon{width:30px;height:30px}.my-tickets{padding:6px 8px;font-size:13px}.my-tickets svg{width:16px}.brand-icon svg{width:22px}.map-top{left:8px;top:8px;right:8px}.map-badge{display:none}.switch button{font-size:13px;padding:6px 8px}.stage-caption{left:9px;bottom:9px;padding:5px 6px}.camera{right:8px;bottom:9px}.marker{font-size:10px;padding-inline:4px;min-height:24px}.marker span{width:6px;height:6px}.faqs{grid-template-columns:1fr}.footer{padding-bottom:14px}}
+@media(max-width:490px){.shell{width:calc(100% - 24px)}.top nav{display:none}.top-inner{gap:8px}.brand{font-size:15px}.brand-icon{width:30px;height:30px}.my-tickets{padding:6px 8px;font-size:13px}.my-tickets svg{width:16px}.brand-icon svg{width:22px}.map-top{left:8px;top:8px;right:8px}.switch button{font-size:13px;padding:6px 8px}.stage-caption{left:9px;bottom:9px;padding:5px 6px}.camera{right:8px;bottom:9px}.faqs{grid-template-columns:1fr}.footer{padding-bottom:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Identidade inspirada no portal do Paysandu Sport Club. */
@@ -221,14 +214,6 @@ h1 { font-size: clamp(2.35rem, 5.8vw, 4.45rem); font-weight: 900; letter-spacing
 .switch button { color: inherit; min-height: 37px; font-weight: 750; }
 .switch button[aria-pressed="false"]:hover:enabled, .camera button:hover:enabled { color: var(--text); background: #e8f5fc; }
 .switch button[aria-pressed="true"] { background: var(--club-blue); color: #fff; }
-.map-badge {
-  padding: 4px 8px;
-  border-radius: 5px;
-  color: #fff;
-  background: #173555d9;
-  font-size: 12px;
-  white-space: nowrap;
-}
 .model-status {
   position: absolute;
   z-index: 2;
@@ -295,7 +280,6 @@ dialog::backdrop { background: #102535a8; backdrop-filter: blur(3px); }
   .selection { padding-inline: 13px; }
   .match { width: 324px; }
   .stage { height: 490px; }
-  .map-badge { display: none; }
 }
 @media (max-width: 770px) {
   .booking { grid-template-columns: 1fr; }
